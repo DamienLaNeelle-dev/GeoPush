@@ -1,0 +1,19 @@
+services:
+  expo:
+    build: .
+    container_name: geopush-expo
+    ports:
+      - "8081:8081"
+    environment:
+      # IP locale de ton PC sur le Wi-Fi (voir .env.example),
+      # sinon Metro annonce l'IP interne du conteneur, injoignable depuis le téléphone
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${HOST_IP:?Renseigne HOST_IP dans le fichier .env}
+      # Polling pour que les modifs faites sous Windows soient détectées dans le conteneur
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+    volumes:
+      - .:/app
+      # garde les node_modules Linux du conteneur (ne pas utiliser ceux de Windows)
+      - /app/node_modules
+    stdin_open: true
+    tty: true
