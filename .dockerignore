@@ -1,0 +1,17 @@
+node_modules
+.expo
+dist
+web-build
+.git
+.vscode
+.claude
+android
+ios
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+.env*
+npm-debug.*
