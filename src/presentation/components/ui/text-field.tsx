@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
 
-import { Icon, IconName } from "@/components/ui/icon";
-import { colors, radius } from "@/constants/ui";
+import { Icon, IconName } from "@/presentation/components/ui/icon";
+import { colors, radius } from "@/presentation/constants/ui";
 
 type Props = TextInputProps & {
   label?: string;

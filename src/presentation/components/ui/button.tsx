@@ -7,8 +7,8 @@ import {
   ViewStyle,
 } from "react-native";
 
-import { Icon, IconName } from "@/components/ui/icon";
-import { colors, radius, shadow } from "@/constants/ui";
+import { Icon, IconName } from "@/presentation/components/ui/icon";
+import { colors, radius, shadow } from "@/presentation/constants/ui";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 

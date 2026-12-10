@@ -9,8 +9,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Icon } from "@/components/ui/icon";
-import { colors, font, radius, shadow, spacing } from "@/constants/ui";
+import { Icon } from "@/presentation/components/ui/icon";
+import { colors, font, radius, shadow, spacing } from "@/presentation/constants/ui";
 
 type Props = {
   title: string;

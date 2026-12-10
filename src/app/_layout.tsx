@@ -1,51 +1,28 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ReactNode, useEffect } from "react";
-import { ActivityIndicator, AppState, View } from "react-native";
+import { ReactNode } from "react";
+import { ActivityIndicator, View } from "react-native";
 
-import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { ReminderDraftProvider } from "@/context/ReminderDraftContext";
-import {
-  PermissionGate,
-  PermissionItem,
-} from "@/components/labo/PermissionGate";
-import { IconName } from "@/components/ui/icon";
-import { colors } from "@/constants/ui";
-import { useAppPermissions } from "@/hooks/use-app-permissions";
-import { useNotificationRedirect } from "@/hooks/use-notification-redirect";
-import { useReminders } from "@/hooks/use-reminders";
-import "@/notifications";
-import { syncGeofences } from "@/services/location/geofencingService";
+// Doit rester le premier import applicatif : enregistre la tâche de fond.
+import "@/di/bootstrap";
 import {
   PERMISSION_ORDER,
   PermissionKey,
-} from "@/services/permissions/permissionsService";
-import "@/tasks/geofencingTask";
+} from "@/domain/permissions/Permission";
+import {
+  PermissionGate,
+  PermissionItem,
+} from "@/presentation/components/labo/PermissionGate";
+import { IconName } from "@/presentation/components/ui/icon";
+import { colors } from "@/presentation/constants/ui";
+import { AuthProvider, useAuth } from "@/presentation/context/AuthContext";
+import { ReminderDraftProvider } from "@/presentation/context/ReminderDraftContext";
+import { useAppPermissions } from "@/presentation/hooks/use-app-permissions";
+import { useGeofencingSync } from "@/presentation/hooks/use-geofencing-sync";
+import { useNotificationRedirect } from "@/presentation/hooks/use-notification-redirect";
 
 function GeofencingSync() {
-  const { user, loading: authLoading } = useAuth();
-  const { reminders, loading, error } = useReminders();
-
-  useEffect(() => {
-    if (authLoading || !user || loading || error) return;
-
-    const synchronize = () => {
-      syncGeofences(reminders).catch((syncError) => {
-        console.error(
-          "Impossible de synchroniser les zones GeoPush.",
-          syncError,
-        );
-      });
-    };
-
-    synchronize();
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") synchronize();
-    });
-
-    return () => subscription.remove();
-  }, [authLoading, error, loading, reminders, user]);
-
+  useGeofencingSync();
   return null;
 }
 

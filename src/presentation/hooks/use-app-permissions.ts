@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { container } from "@/di/container";
 import {
   AppPermissions,
-  PERMISSION_ORDER,
-  getAppPermissions,
-  requestMissingPermissions,
-} from "@/services/permissions/permissionsService";
+  combinePermissions,
+} from "@/domain/permissions/Permission";
 
 // État des permissions de l'appli.
 //  - Au lancement : chaque permission manquante est demandée (tant que l'OS
@@ -31,8 +30,14 @@ export function useAppPermissions() {
       });
   }, []);
 
-  const request = useCallback(() => run(requestMissingPermissions), [run]);
-  const refresh = useCallback(() => run(getAppPermissions), [run]);
+  const request = useCallback(
+    () => run(() => container.requestMissingPermissions.execute()),
+    [run],
+  );
+  const refresh = useCallback(
+    () => run(() => container.getPermissions.execute()),
+    [run],
+  );
 
   // Au lancement : demande ce qui manque. Le retour dans l'appli (relecture
   // de l'état) est géré par PermissionGate via `refresh`.
@@ -40,16 +45,11 @@ export function useAppPermissions() {
     void request();
   }, [request]);
 
-  // Vue combinée pour PermissionGate : accordé si les 3 le sont, et on ne peut
-  // redemander que si l'OS accepte encore d'afficher chaque demande manquante.
-  const combined = useMemo(() => {
-    if (!permissions) return null;
-    const missing = PERMISSION_ORDER.filter((key) => !permissions[key].granted);
-    return {
-      granted: missing.length === 0,
-      canAskAgain: missing.every((key) => permissions[key].canAskAgain),
-    };
-  }, [permissions]);
+  // Vue combinée pour PermissionGate
+  const combined = useMemo(
+    () => (permissions ? combinePermissions(permissions) : null),
+    [permissions],
+  );
 
   return { permissions, combined, request, refresh };
 }

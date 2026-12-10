@@ -1,33 +1,25 @@
-// src/hooks/use-notification-permission.ts
-import * as Notifications from "expo-notifications";
 import { useCallback, useEffect, useState } from "react";
 
-import { ensureNotificationChannels } from "@/notifications";
+import { container } from "@/di/container";
+import { PermissionState } from "@/domain/permissions/Permission";
 
 export function useNotificationPermission() {
-  const [permission, setPermission] =
-    useState<Notifications.NotificationPermissionsStatus | null>(null);
+  const [permission, setPermission] = useState<PermissionState | null>(null);
 
   const refresh = useCallback(async () => {
-    const status = await Notifications.getPermissionsAsync();
-    if (status.status === "granted") {
-      await ensureNotificationChannels();
-    }
-    setPermission(status);
-    return status;
+    const state = await container.getPermission.execute("notifications");
+    setPermission(state);
+    return state;
   }, []);
 
   const request = useCallback(async () => {
-    const status = await Notifications.requestPermissionsAsync();
-    if (status.status === "granted") {
-      await ensureNotificationChannels();
-    }
-    setPermission(status);
-    return status;
+    const state = await container.requestPermission.execute("notifications");
+    setPermission(state);
+    return state;
   }, []);
 
   useEffect(() => {
-    refresh();
+    void refresh();
   }, [refresh]);
 
   return [permission, request, refresh] as const;

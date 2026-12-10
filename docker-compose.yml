@@ -5,9 +5,10 @@ services:
     ports:
       - "8081:8081"
     environment:
-      # IP locale de ton PC sur le Wi-Fi (voir .env.example),
-      # sinon Metro annonce l'IP interne du conteneur, injoignable depuis le téléphone
-      - REACT_NATIVE_PACKAGER_HOSTNAME=${HOST_IP:?Renseigne HOST_IP dans le fichier .env}
+      # IP locale de ton PC sur le Wi-Fi, sinon Metro annonce l'IP interne du
+      # conteneur, injoignable depuis le téléphone. Détectée automatiquement
+      # par `npm run docker:up` (ou à renseigner dans .env, voir .env.example).
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${HOST_IP:?Lance "npm run docker:up" (détection auto de l'IP) ou renseigne HOST_IP dans .env}
       # Polling pour que les modifs faites sous Windows soient détectées dans le conteneur
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true

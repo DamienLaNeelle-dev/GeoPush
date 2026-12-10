@@ -12,32 +12,40 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Chip } from "@/components/chip";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { TextField } from "@/components/ui/text-field";
+import { Chip } from "@/presentation/components/chip";
+import { Button } from "@/presentation/components/ui/button";
+import { Icon } from "@/presentation/components/ui/icon";
+import { TextField } from "@/presentation/components/ui/text-field";
+import { MAX_PLACES } from "@/domain/places/Place";
 import {
-  MAX_PLACES,
   RADIUS_OPTIONS,
-  formatRadius,
+  ReminderDraft,
+  ReminderDraftProblem,
+  validateReminderDraft,
+} from "@/domain/reminders/Reminder";
+import {
   getCategoryEmoji,
   getCategoryLabel,
-} from "@/constants/categories";
-import { colors, font, radius as radii, shadow, spacing } from "@/constants/ui";
-import { useAuth } from "@/context/AuthContext";
-import { useReminderDraft } from "@/context/ReminderDraftContext";
-import { useReminders } from "@/hooks/use-reminders";
-import {
-  createReminder,
-  updateReminder,
-} from "@/services/reminders/reminderService";
-import { ReminderInput } from "@/types/reminder";
+} from "@/presentation/constants/categories";
+import { colors, font, radius as radii, shadow, spacing } from "@/presentation/constants/ui";
+import { useAuth } from "@/presentation/context/AuthContext";
+import { useReminderDraft } from "@/presentation/context/ReminderDraftContext";
+import { formatRadius } from "@/presentation/format";
+import { useReminderActions } from "@/presentation/hooks/use-reminder-actions";
+import { useReminders } from "@/presentation/hooks/use-reminders";
+
+const MISSING_LABELS: Record<ReminderDraftProblem, string> = {
+  title: "un titre",
+  places: "au moins un commerce",
+  radius: "une distance",
+};
 
 export default function ReminderFormScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { reminders } = useReminders();
+  const reminderActions = useReminderActions();
 
   // Catégories, commerces et rayon : stockés dans le brouillon, car la carte les modifie aussi.
   const {
@@ -85,17 +93,10 @@ export default function ReminderFormScreen() {
       params: { mode: "pick" },
     });
 
-  // Le bouton n'est actif que si le rappel est complet : un titre, au moins
-  // un commerce précis (une catégorie seule ne suffit pas) et un rayon.
-  // Le rayon vaut 500 m par défaut, donc il est toujours renseigné.
-  // Un commerce ne compte que s'il appartient à une catégorie cochée
-  const validPlaces = chosenPlaces.filter((p) =>
-    categories.includes(p.category),
-  );
-  const missing: string[] = [];
-  if (!title.trim()) missing.push("un titre");
-  if (validPlaces.length === 0) missing.push("au moins un commerce");
-  if (!radius) missing.push("une distance");
+  // Le bouton n'est actif que si le rappel est complet (règles du domaine) :
+  // un titre, au moins un commerce précis dans une catégorie cochée et un rayon.
+  const draft: ReminderDraft = { title, categories, places: chosenPlaces, radius };
+  const missing = validateReminderDraft(draft).map((p) => MISSING_LABELS[p]);
   const canSubmit = missing.length === 0;
 
   const handleSave = () => {
@@ -104,19 +105,17 @@ export default function ReminderFormScreen() {
       return;
     }
 
-    const input: ReminderInput = {
-      title: title.trim(),
-      categories,
-      places: validPlaces,
-      radius,
-    };
+    const existing = isEdit ? reminders.find((r) => r.id === id) : undefined;
+    if (isEdit && !existing) {
+      Alert.alert("Enregistrement impossible", "Ce rappel n'existe plus.");
+      return;
+    }
 
     // On ne bloque pas l'écran en attendant le serveur : la liste se met à jour
     // tout de suite, et une erreur éventuelle est affichée si elle arrive.
-    const request =
-      isEdit && id
-        ? updateReminder(user.uid, id, input)
-        : createReminder(user.uid, input);
+    const request = existing
+      ? reminderActions.update(existing, draft)
+      : reminderActions.create(draft);
 
     request.catch((e) => Alert.alert("Enregistrement impossible", e.message));
     router.back();

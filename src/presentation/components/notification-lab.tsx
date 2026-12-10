@@ -1,33 +1,22 @@
-// src/components/notification-lab.tsx
-import * as Notifications from "expo-notifications";
 import { Alert, StyleSheet, Text, View } from "react-native";
 
-import { Button } from "@/components/ui/button";
-import { getCategoryEmoji } from "@/constants/categories";
-import { colors, font, radius, shadow, spacing } from "@/constants/ui";
-import { useReminders } from "@/hooks/use-reminders";
-import { scheduleTestNotification } from "@/notifications";
-import { Reminder } from "@/types/reminder";
+import { NoPlaceToNotifyError } from "@/application/notifications/NotificationUseCases";
+import { container } from "@/di/container";
+import { Reminder } from "@/domain/reminders/Reminder";
+import { Button } from "@/presentation/components/ui/button";
+import { getCategoryEmoji } from "@/presentation/constants/categories";
+import { colors, font, radius, shadow, spacing } from "@/presentation/constants/ui";
+import { useReminders } from "@/presentation/hooks/use-reminders";
 
 async function notifyIn(seconds: number, reminder: Reminder | undefined) {
-  const place = reminder?.places[0];
-  if (!reminder || !place) {
-    Alert.alert(
-      "Aucun rappel",
-      "Créez un rappel actif avec au moins un lieu pour tester la notification.",
-    );
-    return;
-  }
-
   try {
-    await scheduleTestNotification(
-      seconds,
-      reminder.title,
-      place.name,
-      reminder.id,
-      place.id,
-    );
+    if (!reminder) throw new NoPlaceToNotifyError();
+    await container.scheduleTestNotification.execute(reminder, seconds);
   } catch (error) {
+    if (error instanceof NoPlaceToNotifyError) {
+      Alert.alert("Aucun rappel", error.message);
+      return;
+    }
     console.error("Impossible de programmer la notification de test.", error);
     Alert.alert(
       "Notification impossible",
@@ -91,7 +80,7 @@ export function NotificationLab() {
       <Button
         title="Annuler les notifications programmées"
         variant="ghost"
-        onPress={() => Notifications.cancelAllScheduledNotificationsAsync()}
+        onPress={() => container.cancelScheduledNotifications.execute()}
       />
     </View>
   );

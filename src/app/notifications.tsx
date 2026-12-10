@@ -3,11 +3,11 @@ import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { PermissionGate } from "@/components/labo/PermissionGate";
-import { NotificationLab } from "@/components/notification-lab";
-import { Icon } from "@/components/ui/icon";
-import { colors, font, shadow, spacing } from "@/constants/ui";
-import { useNotificationPermission } from "@/hooks/use-notification-permission";
+import { PermissionGate } from "@/presentation/components/labo/PermissionGate";
+import { NotificationLab } from "@/presentation/components/notification-lab";
+import { Icon } from "@/presentation/components/ui/icon";
+import { colors, font, shadow, spacing } from "@/presentation/constants/ui";
+import { useNotificationPermission } from "@/presentation/hooks/use-notification-permission";
 
 export default function NotificationsScreen() {
   const router = useRouter();

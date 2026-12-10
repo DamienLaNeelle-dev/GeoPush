@@ -1,7 +1,7 @@
 import { SymbolView } from "expo-symbols";
 import { Text } from "react-native";
 
-import { colors } from "@/constants/ui";
+import { colors } from "@/presentation/constants/ui";
 
 // Icônes natives : SF Symbols sur iOS, Material Symbols sur Android.
 const ICONS = {

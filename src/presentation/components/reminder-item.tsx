@@ -1,13 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Icon } from "@/components/ui/icon";
+import { Icon } from "@/presentation/components/ui/icon";
 import {
-  formatRadius,
   getCategoryEmoji,
   getCategoryLabels,
-} from "@/constants/categories";
-import { colors, radius, shadow } from "@/constants/ui";
-import { Reminder } from "@/types/reminder";
+} from "@/presentation/constants/categories";
+import { formatRadius } from "@/presentation/format";
+import { colors, radius, shadow } from "@/presentation/constants/ui";
+import { Reminder } from "@/domain/reminders/Reminder";
 
 interface Props {
   reminder: Reminder;

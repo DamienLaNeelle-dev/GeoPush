@@ -1,28 +1,28 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { useAuth } from "@/context/AuthContext";
-import { subscribeToReminders } from "@/services/reminders/reminderService";
-import { Reminder } from "@/types/reminder";
+import { container } from "@/di/container";
+import { isActive, Reminder } from "@/domain/reminders/Reminder";
+import { useAuth } from "@/presentation/context/AuthContext";
 
 // Fournit les rappels de l'utilisateur connecté, déjà séparés en actifs / terminés.
 export function useReminders() {
   const { user } = useAuth();
-  const uid = user?.uid;
+  const userId = user?.id;
 
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!uid) {
+    if (!userId) {
       setReminders([]);
       setLoading(false);
       return;
     }
 
     setLoading(true);
-    const unsubscribe = subscribeToReminders(
-      uid,
+    return container.observeReminders.execute(
+      userId,
       (data) => {
         setReminders(data);
         setError(null);
@@ -31,19 +31,14 @@ export function useReminders() {
       (err) => {
         setError(err.message);
         setLoading(false);
-      }
+      },
     );
+  }, [userId]);
 
-    return unsubscribe;
-  }, [uid]);
-
-  const active = useMemo(
-    () => reminders.filter((r) => r.status === "active"),
-    [reminders]
-  );
+  const active = useMemo(() => reminders.filter(isActive), [reminders]);
   const done = useMemo(
-    () => reminders.filter((r) => r.status === "done"),
-    [reminders]
+    () => reminders.filter((r) => !isActive(r)),
+    [reminders],
   );
 
   return { reminders, active, done, loading, error };

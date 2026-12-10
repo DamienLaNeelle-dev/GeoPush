@@ -8,9 +8,9 @@ import {
   View,
 } from "react-native";
 
-import { Button } from "@/components/ui/button";
-import { Icon, IconName } from "@/components/ui/icon";
-import { colors, font, radius, shadow, spacing } from "@/constants/ui";
+import { Button } from "@/presentation/components/ui/button";
+import { Icon, IconName } from "@/presentation/components/ui/icon";
+import { colors, font, radius, shadow, spacing } from "@/presentation/constants/ui";
 
 // Détail facultatif quand le portail regroupe plusieurs permissions
 export type PermissionItem = {

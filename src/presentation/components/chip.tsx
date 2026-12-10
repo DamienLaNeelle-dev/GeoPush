@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from "react-native";
 
-import { colors, radius } from "@/constants/ui";
+import { colors, radius } from "@/presentation/constants/ui";
 
 interface Props {
   label: string;

@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Icon } from "@/components/ui/icon";
-import { getCategoryEmoji, getCategoryLabel } from "@/constants/categories";
-import { colors, radius } from "@/constants/ui";
-import { Place } from "@/types/place";
-import { formatDistance } from "@/utils/geo";
+import { Icon } from "@/presentation/components/ui/icon";
+import { getCategoryEmoji, getCategoryLabel } from "@/presentation/constants/categories";
+import { colors, radius } from "@/presentation/constants/ui";
+import { Place } from "@/domain/places/Place";
+import { formatDistance } from "@/presentation/format";
 
 interface Props {
   places: Place[];

@@ -4,14 +4,16 @@ import { Alert, Pressable, StyleSheet, Text } from "react-native";
 
 import { useRouter } from "expo-router";
 
-import { AuthScreen } from "@/components/ui/auth-screen";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
-import { colors } from "@/constants/ui";
-import { login } from "@/services/auth/authService";
+import { AuthScreen } from "@/presentation/components/ui/auth-screen";
+import { Button } from "@/presentation/components/ui/button";
+import { TextField } from "@/presentation/components/ui/text-field";
+import { authErrorMessage } from "@/presentation/auth-messages";
+import { colors } from "@/presentation/constants/ui";
+import { useAuthActions } from "@/presentation/hooks/use-auth-actions";
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { signIn } = useAuthActions();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,23 +28,14 @@ export default function LoginScreen() {
     try {
       setLoading(true);
 
-      await login(email.trim(), password);
+      await signIn(email, password);
 
       router.replace("/");
-    } catch (error: any) {
-      let message = "Une erreur est survenue.";
-
-      if (error.code === "auth/invalid-credential") {
-        message = "Email ou mot de passe incorrect.";
-      } else if (error.code === "auth/invalid-email") {
-        message = "Adresse email invalide.";
-      } else if (error.code === "auth/too-many-requests") {
-        message = "Trop de tentatives. Réessayez plus tard.";
-      } else if (error.code === "auth/network-request-failed") {
-        message = "Problème de connexion internet.";
-      }
-
-      Alert.alert("Connexion impossible", message);
+    } catch (error) {
+      Alert.alert(
+        "Connexion impossible",
+        authErrorMessage(error, "Une erreur est survenue."),
+      );
     } finally {
       setLoading(false);
     }

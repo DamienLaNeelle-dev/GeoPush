@@ -1,17 +1,18 @@
 import React, { createContext, ReactNode, useCallback, useContext, useState } from "react";
 
-import { CategoryKey, DEFAULT_RADIUS } from "@/constants/categories";
-import { SavedPlace } from "@/types/place";
+import { CategoryKey } from "@/domain/places/Category";
+import { SavedPlace } from "@/domain/places/Place";
+import { DEFAULT_RADIUS } from "@/domain/reminders/Reminder";
 
 // Brouillon du rappel en cours de création / modification.
 // Partagé entre le formulaire et l'écran carte, pour que la carte puisse
 // modifier les catégories et les commerces choisis.
 interface DraftContextType {
-  categories: CategoryKey[];
-  chosenPlaces: SavedPlace[];
+  categories: readonly CategoryKey[];
+  chosenPlaces: readonly SavedPlace[];
   radius: number; // rayon de déclenchement, en mètres
-  setCategories: (categories: CategoryKey[]) => void;
-  setChosenPlaces: (places: SavedPlace[]) => void;
+  setCategories: (categories: readonly CategoryKey[]) => void;
+  setChosenPlaces: (places: readonly SavedPlace[]) => void;
   setRadius: (radius: number) => void;
   reset: () => void;
 }
@@ -19,8 +20,8 @@ interface DraftContextType {
 const ReminderDraftContext = createContext<DraftContextType | null>(null);
 
 export const ReminderDraftProvider = ({ children }: { children: ReactNode }) => {
-  const [categories, setCategories] = useState<CategoryKey[]>([]);
-  const [chosenPlaces, setChosenPlaces] = useState<SavedPlace[]>([]);
+  const [categories, setCategories] = useState<readonly CategoryKey[]>([]);
+  const [chosenPlaces, setChosenPlaces] = useState<readonly SavedPlace[]>([]);
   const [radius, setRadius] = useState<number>(DEFAULT_RADIUS);
 
   const reset = useCallback(() => {
