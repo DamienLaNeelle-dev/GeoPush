@@ -4,14 +4,16 @@ import { Alert, Pressable, StyleSheet, Text } from "react-native";
 
 import { useRouter } from "expo-router";
 
-import { AuthScreen } from "@/components/ui/auth-screen";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
-import { colors } from "@/constants/ui";
-import { register } from "@/services/auth/authService";
+import { AuthScreen } from "@/presentation/components/ui/auth-screen";
+import { Button } from "@/presentation/components/ui/button";
+import { TextField } from "@/presentation/components/ui/text-field";
+import { authErrorMessage } from "@/presentation/auth-messages";
+import { colors } from "@/presentation/constants/ui";
+import { useAuthActions } from "@/presentation/hooks/use-auth-actions";
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const { signUp } = useAuthActions();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,22 +33,15 @@ export default function RegisterScreen() {
     try {
       setLoading(true);
 
-      await register(email.trim(), password);
+      await signUp(email, password);
 
       Alert.alert("Compte créé", "Vous pouvez maintenant vous connecter.");
       router.replace("/login");
-    } catch (error: any) {
-      let message = "Impossible de créer le compte.";
-
-      if (error.code === "auth/email-already-in-use") {
-        message = "Cette adresse email est déjà utilisée.";
-      } else if (error.code === "auth/invalid-email") {
-        message = "Adresse email invalide.";
-      } else if (error.code === "auth/weak-password") {
-        message = "Le mot de passe est trop faible.";
-      }
-
-      Alert.alert("Inscription impossible", message);
+    } catch (error) {
+      Alert.alert(
+        "Inscription impossible",
+        authErrorMessage(error, "Impossible de créer le compte."),
+      );
     } finally {
       setLoading(false);
     }

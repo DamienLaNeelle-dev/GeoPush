@@ -11,18 +11,15 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ReminderItem } from "@/components/reminder-item";
-import { Button } from "@/components/ui/button";
-import { Icon, IconName } from "@/components/ui/icon";
-import { colors, font, radius, shadow, spacing } from "@/constants/ui";
-import { useAuth } from "@/context/AuthContext";
-import { useReminders } from "@/hooks/use-reminders";
-import { logout } from "@/services/auth/authService";
-import {
-  deleteReminder,
-  setReminderDone,
-} from "@/services/reminders/reminderService";
-import { Reminder } from "@/types/reminder";
+import { isActive, Reminder } from "@/domain/reminders/Reminder";
+import { ReminderItem } from "@/presentation/components/reminder-item";
+import { Button } from "@/presentation/components/ui/button";
+import { Icon, IconName } from "@/presentation/components/ui/icon";
+import { colors, font, radius, shadow, spacing } from "@/presentation/constants/ui";
+import { useAuth } from "@/presentation/context/AuthContext";
+import { useAuthActions } from "@/presentation/hooks/use-auth-actions";
+import { useReminderActions } from "@/presentation/hooks/use-reminder-actions";
+import { useReminders } from "@/presentation/hooks/use-reminders";
 
 type Tab = "active" | "done";
 
@@ -30,6 +27,8 @@ export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { active, done, loading, error } = useReminders();
+  const { signOut } = useAuthActions();
+  const reminderActions = useReminderActions();
   const [tab, setTab] = useState<Tab>("active");
   const insets = useSafeAreaInsets();
 
@@ -37,21 +36,20 @@ export default function HomeScreen() {
     return <Redirect href="/login" />;
   }
 
-  const uid = user.uid;
   const data = tab === "active" ? active : done;
 
   const handleLogout = async () => {
     try {
-      await logout();
+      await signOut();
     } catch (e: any) {
       Alert.alert("Déconnexion impossible", e?.message ?? "Erreur inconnue");
     }
   };
 
   const handleToggle = (r: Reminder) => {
-    setReminderDone(uid, r.id, r.status === "active").catch((e) =>
-      Alert.alert("Erreur", e.message),
-    );
+    reminderActions
+      .setDone(r, isActive(r))
+      .catch((e) => Alert.alert("Erreur", e.message));
   };
 
   const handleDelete = (r: Reminder) => {
@@ -61,9 +59,9 @@ export default function HomeScreen() {
         text: "Supprimer",
         style: "destructive",
         onPress: () =>
-          deleteReminder(uid, r.id).catch((e) =>
-            Alert.alert("Erreur", e.message),
-          ),
+          reminderActions
+            .remove(r)
+            .catch((e) => Alert.alert("Erreur", e.message)),
       },
     ]);
   };

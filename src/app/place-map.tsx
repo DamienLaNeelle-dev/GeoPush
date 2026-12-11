@@ -14,28 +14,36 @@ import {
 import MapView, { Circle, Marker, Region } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Chip } from "@/components/chip";
-import { PlaceList } from "@/components/place-list";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { Chip } from "@/presentation/components/chip";
+import { PlaceList } from "@/presentation/components/place-list";
+import { Button } from "@/presentation/components/ui/button";
+import { Icon } from "@/presentation/components/ui/icon";
+import { CategoryKey } from "@/domain/places/Category";
+import {
+  MAX_PLACES,
+  Place,
+  SavedPlace,
+  SEARCH_RADIUS,
+} from "@/domain/places/Place";
+import { RADIUS_OPTIONS } from "@/domain/reminders/Reminder";
+import {
+  Coordinates as Coords,
+  distanceInMeters,
+} from "@/domain/shared/Coordinates";
 import {
   CATEGORIES,
-  CategoryKey,
-  MAX_PLACES,
-  RADIUS_OPTIONS,
-  SEARCH_RADIUS,
-  formatRadius,
   getCategoryEmoji,
   getCategoryLabel,
-} from "@/constants/categories";
-import { colors, font, radius, shadow, spacing } from "@/constants/ui";
-import { useReminderDraft } from "@/context/ReminderDraftContext";
-import { usePlaceSearch } from "@/hooks/use-place-search";
-import { useReminders } from "@/hooks/use-reminders";
-import { Coords, getCurrentCoords } from "@/services/location/locationService";
-import { openDirections } from "@/services/navigation/navigationService";
-import { Place, SavedPlace } from "@/types/place";
-import { distanceInMeters, formatDistance } from "@/utils/geo";
+} from "@/presentation/constants/categories";
+import { colors, font, radius, shadow, spacing } from "@/presentation/constants/ui";
+import { useReminderDraft } from "@/presentation/context/ReminderDraftContext";
+import { formatDistance, formatRadius } from "@/presentation/format";
+import {
+  getCurrentPosition,
+  usePlaceSearch,
+} from "@/presentation/hooks/use-place-search";
+import { useReminders } from "@/presentation/hooks/use-reminders";
+import { openDirections } from "@/presentation/services/directions";
 
 const METERS_PER_DEGREE = 111320;
 const SEARCH_DEBOUNCE = 600; // ms d'attente après la fin du déplacement de la carte
@@ -85,7 +93,7 @@ export default function PlaceMapScreen() {
     [picking, draft.categories, localCategories, viewedReminder],
   );
   // Uniquement les lieux du rappel en cours : jamais ceux des autres rappels
-  const chosen: SavedPlace[] = useMemo(
+  const chosen: readonly SavedPlace[] = useMemo(
     () => (picking ? draft.chosenPlaces : (viewedReminder?.places ?? [])),
     [picking, draft.chosenPlaces, viewedReminder],
   );
@@ -110,7 +118,7 @@ export default function PlaceMapScreen() {
   const radiusRef = useRef<number>(SEARCH_RADIUS); // rayon déduit du zoom actuel
   const lastSearchRef = useRef<{ center: Coords; radius: number } | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const categoriesRef = useRef<CategoryKey[]>(categories); // valeur à jour dans les callbacks
+  const categoriesRef = useRef<readonly CategoryKey[]>(categories); // valeur à jour dans les callbacks
   categoriesRef.current = categories;
 
   // Panneau du bas : on peut le baisser (glisser vers le bas) puis le remonter.
@@ -178,7 +186,7 @@ export default function PlaceMapScreen() {
 
   // 1. Position de l'utilisateur au démarrage.
   useEffect(() => {
-    getCurrentCoords()
+    getCurrentPosition()
       .then((coords) => {
         setUser(coords);
         centerRef.current = coords;
@@ -245,12 +253,7 @@ export default function PlaceMapScreen() {
     const last = lastSearchRef.current;
     if (last) {
       const visibleMeters = r.latitudeDelta * METERS_PER_DEGREE;
-      const moved = distanceInMeters(
-        last.center.latitude,
-        last.center.longitude,
-        center.latitude,
-        center.longitude,
-      );
+      const moved = distanceInMeters(last.center, center);
       const movedEnough = moved > Math.max(200, visibleMeters * 0.25);
       const zoomChanged =
         radius / last.radius >= 1.5 || last.radius / radius >= 1.5;
@@ -268,15 +271,7 @@ export default function PlaceMapScreen() {
   const results: Place[] = useMemo(() => {
     const list = places.map((p) =>
       user
-        ? {
-            ...p,
-            distance: distanceInMeters(
-              user.latitude,
-              user.longitude,
-              p.latitude,
-              p.longitude,
-            ),
-          }
+        ? { ...p, distance: distanceInMeters(user, p) }
         : p,
     );
     return list.sort((a, b) => a.distance - b.distance);
@@ -286,16 +281,7 @@ export default function PlaceMapScreen() {
     latitude: number;
     longitude: number;
   }): string | null =>
-    user
-      ? formatDistance(
-          distanceInMeters(
-            user.latitude,
-            user.longitude,
-            p.latitude,
-            p.longitude,
-          ),
-        )
-      : null;
+    user ? formatDistance(distanceInMeters(user, p)) : null;
 
   const chosenIds = chosen.map((p) => p.id);
   const unchosenResults = results.filter((p) => !chosenIds.includes(p.id));
