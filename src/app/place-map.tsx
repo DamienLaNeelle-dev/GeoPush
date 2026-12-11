@@ -194,6 +194,7 @@ export default function PlaceMapScreen() {
       return;
     }
     runSearch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories, ready]);
 
   useEffect(() => {

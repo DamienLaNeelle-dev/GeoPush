@@ -70,6 +70,7 @@ export default function ReminderFormScreen() {
 
   useEffect(() => {
     if (!isEdit) reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const prefilled = useRef(false);
