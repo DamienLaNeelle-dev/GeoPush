@@ -5,8 +5,6 @@ import { container } from "@/di/container";
 import { useAuth } from "@/presentation/context/AuthContext";
 import { useReminders } from "@/presentation/hooks/use-reminders";
 
-// Garde les zones surveillées par l'OS en accord avec les rappels :
-// à chaque changement de rappels et à chaque retour dans l'appli.
 export function useGeofencingSync() {
   const { user, loading: authLoading } = useAuth();
   const { reminders, loading, error } = useReminders();

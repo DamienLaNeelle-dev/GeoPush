@@ -7,7 +7,6 @@ import {
 } from "@/domain/geofencing/GeofenceEntryPolicy";
 import { GeofenceStateStore } from "@/domain/geofencing/GeofenceStateStore";
 
-// Clés inchangées par rapport à l'ancienne version : l'état déjà stocké reste valable.
 const KEYS = {
   targets: "@geopush/geofence-targets",
   signature: "@geopush/geofence-regions",

@@ -15,7 +15,13 @@ import { isActive, Reminder } from "@/domain/reminders/Reminder";
 import { ReminderItem } from "@/presentation/components/reminder-item";
 import { Button } from "@/presentation/components/ui/button";
 import { Icon, IconName } from "@/presentation/components/ui/icon";
-import { colors, font, radius, shadow, spacing } from "@/presentation/constants/ui";
+import {
+  colors,
+  font,
+  radius,
+  shadow,
+  spacing,
+} from "@/presentation/constants/ui";
 import { useAuth } from "@/presentation/context/AuthContext";
 import { useAuthActions } from "@/presentation/hooks/use-auth-actions";
 import { useReminderActions } from "@/presentation/hooks/use-reminder-actions";
@@ -66,7 +72,6 @@ export default function HomeScreen() {
     ]);
   };
 
-  // Prénom approximatif tiré de l'email (avant le @ et le premier point)
   const name = (user.email ?? "").split("@")[0].split(/[._-]/)[0];
   const greeting = name
     ? `Bonjour ${name.charAt(0).toUpperCase()}${name.slice(1)}`
@@ -106,7 +111,6 @@ export default function HomeScreen() {
               />
             </View>
 
-            {/* Résumé */}
             <View style={styles.summary}>
               <View style={styles.summaryIcon}>
                 <Icon name="location" size={22} color={colors.onPrimary} />
@@ -124,7 +128,6 @@ export default function HomeScreen() {
               </View>
             </View>
 
-            {/* Onglets */}
             <View style={styles.tabs}>
               {tabs.map(({ key, label, count }) => {
                 const selected = tab === key;
@@ -135,11 +138,16 @@ export default function HomeScreen() {
                     onPress={() => setTab(key)}
                   >
                     <Text
-                      style={[styles.tabText, selected && styles.tabTextSelected]}
+                      style={[
+                        styles.tabText,
+                        selected && styles.tabTextSelected,
+                      ]}
                     >
                       {label}
                     </Text>
-                    <View style={[styles.count, selected && styles.countSelected]}>
+                    <View
+                      style={[styles.count, selected && styles.countSelected]}
+                    >
                       <Text
                         style={[
                           styles.countText,
@@ -238,7 +246,10 @@ function HeaderButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={6}
-      style={({ pressed }) => [styles.headerButton, pressed && { opacity: 0.6 }]}
+      style={({ pressed }) => [
+        styles.headerButton,
+        pressed && { opacity: 0.6 },
+      ]}
     >
       <Icon name={icon} size={18} color={colors.text} />
     </Pressable>

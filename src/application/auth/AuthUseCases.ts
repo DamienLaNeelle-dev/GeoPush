@@ -10,7 +10,6 @@ export class SignIn {
   }
 }
 
-// Inscription puis déconnexion : l'utilisateur doit se connecter lui-même.
 export class SignUp {
   constructor(private readonly auth: AuthGateway) {}
 

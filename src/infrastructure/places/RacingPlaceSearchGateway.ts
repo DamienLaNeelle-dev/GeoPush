@@ -5,11 +5,9 @@ import { Coordinates } from "@/domain/shared/Coordinates";
 
 import { PlaceProvider } from "./PlaceProviders";
 
-const STAGGER_DELAY = 3000; // si un fournisseur est lent, on lance le suivant après 3 s
-const REQUEST_TIMEOUT = 15000; // 15 s max par fournisseur
+const STAGGER_DELAY = 3000;
+const REQUEST_TIMEOUT = 15000;
 
-// Course entre fournisseurs : ils sont essayés l'un après l'autre ; dès qu'un
-// fournisseur échoue (ou tarde), le suivant démarre. Le premier qui répond gagne.
 export class RacingPlaceSearchGateway implements PlaceSearchGateway {
   constructor(private readonly providers: readonly PlaceProvider[]) {}
 
@@ -43,7 +41,6 @@ export class RacingPlaceSearchGateway implements PlaceSearchGateway {
         if (settled || !provider || started[i]) return;
         started[i] = true;
 
-        // Si ce fournisseur est lent, on lance le suivant sans attendre la fin.
         timers.push(setTimeout(() => void start(i + 1), STAGGER_DELAY));
         const timeout = setTimeout(() => controllers[i].abort(), REQUEST_TIMEOUT);
         timers.push(timeout);
@@ -68,7 +65,7 @@ export class RacingPlaceSearchGateway implements PlaceSearchGateway {
             const detail = aborted ? "délai dépassé" : message;
             failures.push(`${provider.name} : ${detail}`);
             console.log(`[Recherche] ${provider.name} -> ${detail}`);
-            void start(i + 1); // échec : on passe tout de suite au suivant
+            void start(i + 1);
           }
         } finally {
           clearTimeout(timeout);

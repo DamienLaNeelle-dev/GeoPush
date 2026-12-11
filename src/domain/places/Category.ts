@@ -1,6 +1,3 @@
-// Langage omniprésent : les catégories de commerces qu'un rappel peut viser.
-// Les libellés / emojis (présentation) et les tags OpenStreetMap
-// (infrastructure) sont définis dans leurs couches respectives.
 export const CATEGORY_KEYS = [
   "bakery",
   "supermarket",

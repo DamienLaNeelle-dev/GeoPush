@@ -28,7 +28,6 @@ export class CreateReminder {
     private readonly clock: Clock,
   ) {}
 
-  // Lève InvalidReminderError si le brouillon est incomplet.
   execute(userId: string, draft: ReminderDraft): Promise<void> {
     return this.reminders.add(userId, createReminder(draft, this.clock.now()));
   }
@@ -37,7 +36,6 @@ export class CreateReminder {
 export class UpdateReminder {
   constructor(private readonly reminders: ReminderRepository) {}
 
-  // Lève InvalidReminderError si le brouillon est incomplet.
   execute(userId: string, reminder: Reminder, draft: ReminderDraft): Promise<void> {
     return this.reminders.save(userId, reviseReminder(reminder, draft));
   }

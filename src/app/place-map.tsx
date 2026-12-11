@@ -14,10 +14,6 @@ import {
 import MapView, { Circle, Marker, Region } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Chip } from "@/presentation/components/chip";
-import { PlaceList } from "@/presentation/components/place-list";
-import { Button } from "@/presentation/components/ui/button";
-import { Icon } from "@/presentation/components/ui/icon";
 import { CategoryKey } from "@/domain/places/Category";
 import {
   MAX_PLACES,
@@ -30,12 +26,22 @@ import {
   Coordinates as Coords,
   distanceInMeters,
 } from "@/domain/shared/Coordinates";
+import { Chip } from "@/presentation/components/chip";
+import { PlaceList } from "@/presentation/components/place-list";
+import { Button } from "@/presentation/components/ui/button";
+import { Icon } from "@/presentation/components/ui/icon";
 import {
   CATEGORIES,
   getCategoryEmoji,
   getCategoryLabel,
 } from "@/presentation/constants/categories";
-import { colors, font, radius, shadow, spacing } from "@/presentation/constants/ui";
+import {
+  colors,
+  font,
+  radius,
+  shadow,
+  spacing,
+} from "@/presentation/constants/ui";
 import { useReminderDraft } from "@/presentation/context/ReminderDraftContext";
 import { formatDistance, formatRadius } from "@/presentation/format";
 import {
@@ -46,42 +52,35 @@ import { useReminders } from "@/presentation/hooks/use-reminders";
 import { openDirections } from "@/presentation/services/directions";
 
 const METERS_PER_DEGREE = 111320;
-const SEARCH_DEBOUNCE = 600; // ms d'attente après la fin du déplacement de la carte
+const SEARCH_DEBOUNCE = 600;
 const MIN_RADIUS = 500;
 const MAX_RADIUS = 5000;
-const PANEL_PEEK = 64; // hauteur du panneau restant visible une fois baissé
+const PANEL_PEEK = 64;
 
-// Rayon de recherche déduit du zoom : la moitié de la zone visible, arrondi à 250 m.
 const radiusFromRegion = (r: Region): number => {
   const half = (r.latitudeDelta * METERS_PER_DEGREE) / 2;
   const rounded = Math.round(half / 250) * 250;
   return Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, rounded));
 };
 
-// Carte interactive.
-//  - mode "pick" (depuis le formulaire) : on choisit les commerces d'un rappel.
-//  - mode "view" (depuis l'accueil)     : on explore la carte, sans rien modifier.
-// Seuls les lieux du rappel ouvert sont affichés, jamais ceux des autres rappels.
 export default function PlaceMapScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { mode, reminderId, placeId } = useLocalSearchParams<{
     mode?: string;
-    reminderId?: string; // mode "view" : rappel à afficher (depuis une notification)
-    placeId?: string; // mode "view" : lieu de la notification, sélectionné d'office
+    reminderId?: string;
+    placeId?: string;
   }>();
   const picking = mode !== "view";
 
   const draft = useReminderDraft();
   const { reminders } = useReminders();
-  // Rappel affiché en mode "view"
   const viewedReminder = useMemo(
     () => (picking ? undefined : reminders.find((r) => r.id === reminderId)),
     [picking, reminders, reminderId],
   );
   const { places, loading, error, searched, search, reset } = usePlaceSearch();
 
-  // Mode "view" : null = pas encore modifiées, on part des catégories du rappel
   const [localCategories, setLocalCategories] = useState<CategoryKey[] | null>(
     null,
   );
@@ -92,7 +91,6 @@ export default function PlaceMapScreen() {
         : (localCategories ?? viewedReminder?.categories ?? []),
     [picking, draft.categories, localCategories, viewedReminder],
   );
-  // Uniquement les lieux du rappel en cours : jamais ceux des autres rappels
   const chosen: readonly SavedPlace[] = useMemo(
     () => (picking ? draft.chosenPlaces : (viewedReminder?.places ?? [])),
     [picking, draft.chosenPlaces, viewedReminder],
@@ -101,11 +99,9 @@ export default function PlaceMapScreen() {
   const [user, setUser] = useState<Coords | null>(null);
   const [ready, setReady] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
-  // Commerce actuellement sélectionné (affiche le bouton « Y aller »)
-  // undefined = rien touché : on sélectionne le lieu de la notification
-  const [selectedState, setSelected] = useState<
-    SavedPlace | null | undefined
-  >(undefined);
+  const [selectedState, setSelected] = useState<SavedPlace | null | undefined>(
+    undefined,
+  );
   const selected =
     selectedState !== undefined
       ? selectedState
@@ -113,23 +109,18 @@ export default function PlaceMapScreen() {
 
   const mapRef = useRef<MapView>(null);
   const [mapReady, setMapReady] = useState(false);
-  const fittedRef = useRef(false); // carte déjà cadrée sur les lieux du rappel
-  const centerRef = useRef<Coords | null>(null); // centre actuel de la carte
-  const radiusRef = useRef<number>(SEARCH_RADIUS); // rayon déduit du zoom actuel
+  const fittedRef = useRef(false);
+  const centerRef = useRef<Coords | null>(null);
+  const radiusRef = useRef<number>(SEARCH_RADIUS);
   const lastSearchRef = useRef<{ center: Coords; radius: number } | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const categoriesRef = useRef<readonly CategoryKey[]>(categories); // valeur à jour dans les callbacks
+  const categoriesRef = useRef<readonly CategoryKey[]>(categories);
   categoriesRef.current = categories;
 
-  // Panneau du bas : on peut le baisser (glisser vers le bas) puis le remonter.
-  // translateY = 0 : panneau ouvert ; translateY = collapsedOffset : panneau baissé.
   const [panelY] = useState(() => new Animated.Value(0));
   const [panelHeight, setPanelHeight] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
-  const collapsedOffset = Math.max(
-    0,
-    panelHeight - PANEL_PEEK - insets.bottom,
-  );
+  const collapsedOffset = Math.max(0, panelHeight - PANEL_PEEK - insets.bottom);
   const setPanelCollapsed = useCallback(
     (value: boolean) => {
       setCollapsed(value);
@@ -143,7 +134,6 @@ export default function PlaceMapScreen() {
     [collapsedOffset, panelY],
   );
 
-  // Recréé quand l'état du panneau change (jamais pendant un geste)
   const panResponder = useMemo(() => {
     const start = collapsed ? collapsedOffset : 0;
     return PanResponder.create({
@@ -154,7 +144,6 @@ export default function PlaceMapScreen() {
         panelY.setValue(Math.min(collapsedOffset, Math.max(0, start + g.dy)));
       },
       onPanResponderRelease: (_, g) => {
-        // Simple appui sur la poignée : on bascule
         if (Math.abs(g.dy) < 5) {
           setPanelCollapsed(!collapsed);
           return;
@@ -168,12 +157,10 @@ export default function PlaceMapScreen() {
     });
   }, [collapsed, collapsedOffset, panelY, setPanelCollapsed]);
 
-  // Si le contenu du panneau change de taille alors qu'il est baissé, on le garde baissé.
   useEffect(() => {
     if (collapsed) panelY.setValue(collapsedOffset);
   }, [collapsed, collapsedOffset, panelY]);
 
-  // Lance une recherche autour du centre de la carte et mémorise où on a cherché.
   const runSearch = useCallback(
     (center?: Coords, radius?: number) => {
       const c = center ?? centerRef.current ?? undefined;
@@ -184,7 +171,6 @@ export default function PlaceMapScreen() {
     [search],
   );
 
-  // 1. Position de l'utilisateur au démarrage.
   useEffect(() => {
     getCurrentPosition()
       .then((coords) => {
@@ -199,7 +185,6 @@ export default function PlaceMapScreen() {
       .finally(() => setReady(true));
   }, []);
 
-  // 2. À chaque changement de catégories, on relance la recherche autour du centre de la carte.
   useEffect(() => {
     if (!ready) return;
     if (categories.length === 0) {
@@ -209,10 +194,8 @@ export default function PlaceMapScreen() {
       return;
     }
     runSearch();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [categories, ready]);
 
-  // À l'ouverture d'un rappel : on cadre la carte sur ses lieux (une seule fois).
   useEffect(() => {
     if (!mapReady || fittedRef.current || chosen.length === 0) return;
     fittedRef.current = true;
@@ -228,20 +211,17 @@ export default function PlaceMapScreen() {
       return;
     }
     mapRef.current?.fitToCoordinates(coords, {
-      // Marges pour ne pas cacher de lieu sous la barre du haut ou le panneau
       edgePadding: { top: 160, right: 60, bottom: 420, left: 60 },
       animated: true,
     });
   }, [mapReady, chosen]);
 
-  // Nettoyage du timer en quittant l'écran.
   useEffect(() => {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
   }, []);
 
-  // 3. La carte a fini de bouger : on recalcule les commerces si on s'est assez déplacé.
   const handleRegionChangeComplete = (r: Region) => {
     const center = { latitude: r.latitude, longitude: r.longitude };
     const radius = radiusFromRegion(r);
@@ -257,7 +237,7 @@ export default function PlaceMapScreen() {
       const movedEnough = moved > Math.max(200, visibleMeters * 0.25);
       const zoomChanged =
         radius / last.radius >= 1.5 || last.radius / radius >= 1.5;
-      if (!movedEnough && !zoomChanged) return; // quasi pas bougé : on garde les résultats
+      if (!movedEnough && !zoomChanged) return;
     }
 
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -267,12 +247,9 @@ export default function PlaceMapScreen() {
     );
   };
 
-  // Distances calculées depuis l'utilisateur (et non depuis le centre de la recherche).
   const results: Place[] = useMemo(() => {
     const list = places.map((p) =>
-      user
-        ? { ...p, distance: distanceInMeters(user, p) }
-        : p,
+      user ? { ...p, distance: distanceInMeters(user, p) } : p,
     );
     return list.sort((a, b) => a.distance - b.distance);
   }, [places, user]);
@@ -297,8 +274,6 @@ export default function PlaceMapScreen() {
       400,
     );
 
-  // Zoome pour que tout le cercle du rayon soit visible
-  // (le panneau du bas cache environ la moitié inférieure de la carte).
   const showRadius = (center: Coords, radius: number) => {
     const delta = ((radius * 2) / METERS_PER_DEGREE) * 2.2;
     mapRef.current?.animateToRegion(
@@ -320,7 +295,6 @@ export default function PlaceMapScreen() {
 
     if (picking) {
       draft.setCategories(next);
-      // On retire aussi les commerces choisis de la catégorie décochée.
       if (removing)
         draft.setChosenPlaces(chosen.filter((p) => p.category !== key));
     } else {
@@ -337,7 +311,7 @@ export default function PlaceMapScreen() {
   const togglePlace = (place: Place) => {
     const { distance, ...saved } = place;
     setSelected(saved);
-    if (collapsed) setPanelCollapsed(false); // on remonte pour afficher « Y aller »
+    if (collapsed) setPanelCollapsed(false);
     if (!picking) return;
 
     if (chosenIds.includes(place.id)) {
@@ -356,7 +330,6 @@ export default function PlaceMapScreen() {
     draft.setChosenPlaces([...chosen, saved]);
   };
 
-  // Bouton manuel (secours) : relance tout de suite, sans attendre le debounce.
   const searchHere = () => {
     if (categories.length === 0) {
       Alert.alert("Catégorie", "Choisissez d'abord une catégorie de commerce.");
@@ -373,7 +346,7 @@ export default function PlaceMapScreen() {
         latitudeDelta: 0.04,
         longitudeDelta: 0.04,
       }
-    : { latitude: 46.6, longitude: 2.4, latitudeDelta: 9, longitudeDelta: 9 }; // France
+    : { latitude: 46.6, longitude: 2.4, latitudeDelta: 9, longitudeDelta: 9 };
 
   if (!ready) {
     return (
@@ -398,7 +371,6 @@ export default function PlaceMapScreen() {
         onMapReady={() => setMapReady(true)}
         onRegionChangeComplete={handleRegionChangeComplete}
       >
-        {/* Rayon de déclenchement autour de ma position */}
         {picking && user && (
           <Circle
             center={user}
@@ -409,7 +381,6 @@ export default function PlaceMapScreen() {
           />
         )}
 
-        {/* Résultats de la recherche */}
         {unchosenResults.map((p) => (
           <Marker
             key={`r-${p.id}`}
@@ -421,7 +392,6 @@ export default function PlaceMapScreen() {
           />
         ))}
 
-        {/* Commerces choisis pour ce rappel */}
         {chosen.map((p) => (
           <Marker
             key={`c-${p.id}`}
@@ -432,10 +402,8 @@ export default function PlaceMapScreen() {
             onPress={() => togglePlace({ ...p, distance: 0 })}
           />
         ))}
-
       </MapView>
 
-      {/* Barre du haut : fermer + catégories */}
       <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
         <View style={styles.topRow}>
           <Pressable
@@ -473,7 +441,6 @@ export default function PlaceMapScreen() {
         </ScrollView>
       </View>
 
-      {/* Bas de l'écran : bouton de recentrage + panneau */}
       <Animated.View
         style={[styles.bottom, { transform: [{ translateY: panelY }] }]}
         pointerEvents="box-none"
@@ -492,7 +459,6 @@ export default function PlaceMapScreen() {
           style={[styles.panel, { paddingBottom: insets.bottom + 16 }]}
           onLayout={(e) => setPanelHeight(e.nativeEvent.layout.height)}
         >
-          {/* Poignée : glisser vers le bas pour baisser, vers le haut pour remonter */}
           <View
             style={styles.handleZone}
             {...panResponder.panHandlers}
@@ -507,7 +473,6 @@ export default function PlaceMapScreen() {
             <View style={styles.handle} />
           </View>
 
-          {/* Commerce sélectionné : guidage GPS */}
           {selected && (
             <View style={styles.selectedCard}>
               <View style={styles.selectedEmoji}>
@@ -524,10 +489,7 @@ export default function PlaceMapScreen() {
                   {distanceTo(selected) ? ` · ${distanceTo(selected)}` : ""}
                 </Text>
               </View>
-              <Pressable
-                style={styles.goButton}
-                onPress={() => goTo(selected)}
-              >
+              <Pressable style={styles.goButton} onPress={() => goTo(selected)}>
                 <Icon name="directions" size={16} color={colors.onPrimary} />
                 <Text style={styles.goText}>Y aller</Text>
               </Pressable>
@@ -541,7 +503,6 @@ export default function PlaceMapScreen() {
             </View>
           )}
 
-          {/* Rayon de déclenchement (le cercle sur la carte) */}
           {picking && (
             <View style={styles.radiusRow}>
               <View style={styles.radiusLabel}>
@@ -715,7 +676,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.xl,
     ...shadow(3),
   },
-  // Zone tactile large autour de la poignée
   handleZone: {
     marginHorizontal: -spacing.lg,
     marginTop: -10,
@@ -745,7 +705,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   panelTitle: { ...font.heading, color: colors.text },
-  panelSub: { fontSize: 13, color: colors.success, fontWeight: "600", marginTop: 2 },
+  panelSub: {
+    fontSize: 13,
+    color: colors.success,
+    fontWeight: "600",
+    marginTop: 2,
+  },
   searchButton: {
     flexDirection: "row",
     alignItems: "center",

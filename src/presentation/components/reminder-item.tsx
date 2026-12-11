@@ -29,7 +29,6 @@ export function ReminderItem({ reminder, onToggleDone, onPress, onDelete }: Prop
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
     >
-      {/* Icône de la première catégorie */}
       <View style={[styles.badge, isDone && styles.badgeDone]}>
         <Text style={styles.badgeEmoji}>
           {getCategoryEmoji(reminder.categories[0] ?? null)}

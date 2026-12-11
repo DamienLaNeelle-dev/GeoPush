@@ -7,7 +7,6 @@ import {
 } from "@/domain/permissions/Permission";
 import { PermissionGateway } from "@/domain/permissions/PermissionGateway";
 
-// Lit l'état actuel des permissions, sans rien demander à l'utilisateur.
 export class GetPermissions {
   constructor(private readonly permissions: PermissionGateway) {}
 
@@ -19,8 +18,6 @@ export class GetPermissions {
   }
 }
 
-// Demande, dans l'ordre, chaque permission manquante que l'OS accepte encore
-// d'afficher. Celles déjà accordées ne sont jamais redemandées.
 export class RequestMissingPermissions {
   constructor(
     private readonly permissions: PermissionGateway,
@@ -40,7 +37,6 @@ export class RequestMissingPermissions {
   }
 }
 
-// Une seule permission (écran « Notifications »).
 export class GetPermission {
   constructor(private readonly permissions: PermissionGateway) {}
 

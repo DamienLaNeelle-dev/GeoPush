@@ -1,15 +1,8 @@
-#!/usr/bin/env node
-// Lance `docker compose up` en détectant automatiquement l'IPv4 du PC sur le
-// réseau local, pour que le téléphone puisse joindre Metro.
-//   npm run docker:up              -> détection automatique
-//   HOST_IP=1.2.3.4 npm run docker:up  -> force une IP
-// Les arguments supplémentaires sont transmis : npm run docker:up -- --build
 const { spawn } = require("node:child_process");
 const os = require("node:os");
 
-// Cartes virtuelles (WSL, Hyper-V, Docker, VPN...) : injoignables depuis le téléphone
-const VIRTUAL = /vEthernet|WSL|Hyper-V|VirtualBox|VMware|docker|veth|br-|Loopback|Tailscale|ZeroTier|utun|tun|tap/i;
-// Cartes physiques à privilégier (Wi-Fi d'abord)
+const VIRTUAL =
+  /vEthernet|WSL|Hyper-V|VirtualBox|VMware|docker|veth|br-|Loopback|Tailscale|ZeroTier|utun|tun|tap/i;
 const PREFERRED = [/wi-?fi|wlan|wireless|^en0$/i, /ethernet|^eth|^en\d/i];
 
 const isPrivate = (ip) =>

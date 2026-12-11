@@ -1,6 +1,5 @@
 import { CategoryKey } from "@/domain/places/Category";
 
-// Traduction catégorie du domaine <-> tag OpenStreetMap.
 export const OSM_TAGS: Record<CategoryKey, { tag: string; value: string }> = {
   bakery: { tag: "shop", value: "bakery" },
   supermarket: { tag: "shop", value: "supermarket" },
@@ -10,7 +9,6 @@ export const OSM_TAGS: Record<CategoryKey, { tag: string; value: string }> = {
   greengrocer: { tag: "shop", value: "greengrocer" },
 };
 
-// Libellé de repli quand un commerce OSM n'a pas de nom.
 export const UNNAMED_LABELS: Record<CategoryKey, string> = {
   bakery: "Boulangerie",
   supermarket: "Supermarché",

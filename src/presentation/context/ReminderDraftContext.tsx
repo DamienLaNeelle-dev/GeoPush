@@ -4,13 +4,10 @@ import { CategoryKey } from "@/domain/places/Category";
 import { SavedPlace } from "@/domain/places/Place";
 import { DEFAULT_RADIUS } from "@/domain/reminders/Reminder";
 
-// Brouillon du rappel en cours de création / modification.
-// Partagé entre le formulaire et l'écran carte, pour que la carte puisse
-// modifier les catégories et les commerces choisis.
 interface DraftContextType {
   categories: readonly CategoryKey[];
   chosenPlaces: readonly SavedPlace[];
-  radius: number; // rayon de déclenchement, en mètres
+  radius: number;
   setCategories: (categories: readonly CategoryKey[]) => void;
   setChosenPlaces: (places: readonly SavedPlace[]) => void;
   setRadius: (radius: number) => void;

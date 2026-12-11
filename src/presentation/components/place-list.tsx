@@ -8,8 +8,8 @@ import { formatDistance } from "@/presentation/format";
 
 interface Props {
   places: Place[];
-  onSelect?: (place: Place) => void; // absent = liste en lecture seule
-  selectedIds?: string[]; // commerces déjà choisis (coche affichée)
+  onSelect?: (place: Place) => void;
+  selectedIds?: string[];
 }
 
 export function PlaceList({ places, onSelect, selectedIds = [] }: Props) {

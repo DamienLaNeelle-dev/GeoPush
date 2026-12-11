@@ -1,6 +1,3 @@
-// Stratégies de recherche (pattern Strategy) : chaque fournisseur gratuit
-// (sans clé) sait interroger un service OpenStreetMap et traduire sa réponse
-// en commerces du domaine (couche anti-corruption).
 import { CategoryKey } from "@/domain/places/Category";
 import { SavedPlace } from "@/domain/places/Place";
 import { Coordinates } from "@/domain/shared/Coordinates";
@@ -17,7 +14,6 @@ export interface PlaceProvider {
   ): Promise<SavedPlace[]>;
 }
 
-// Les serveurs publics demandent d'identifier l'application.
 const APP_HEADERS = {
   "User-Agent": "GeoPush/1.0 (projet etudiant, rappels geolocalises)",
   Referer: "https://geopush.app",
@@ -42,8 +38,6 @@ const httpError = async (response: Response) => {
     .slice(0, 80);
   return new Error(`HTTP ${response.status}${body ? ` - ${body}` : ""}`);
 };
-
-// --- Overpass ---------------------------------------------------------------
 
 interface OverpassElement {
   type: string;
@@ -119,8 +113,6 @@ export class OverpassProvider implements PlaceProvider {
   }
 }
 
-// --- Nominatim --------------------------------------------------------------
-
 interface NominatimResult {
   type: string;
   osm_type: string;
@@ -141,14 +133,12 @@ export class NominatimProvider implements PlaceProvider {
     radius: number,
     signal: AbortSignal,
   ): Promise<SavedPlace[]> {
-    // Boîte englobant le cercle de recherche (x = longitude, y = latitude).
     const dLat = radius / 111320;
     const dLon = radius / (111320 * Math.cos((latitude * Math.PI) / 180));
     const viewbox = `${longitude - dLon},${latitude + dLat},${longitude + dLon},${latitude - dLat}`;
 
     const places: SavedPlace[] = [];
     for (let i = 0; i < categories.length; i++) {
-      // Nominatim impose au maximum 1 requête par seconde.
       if (i > 0) await sleep(1100, signal);
 
       const category = categories[i];

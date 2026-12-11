@@ -4,8 +4,6 @@ import { container } from "@/di/container";
 import { Reminder, ReminderDraft } from "@/domain/reminders/Reminder";
 import { useAuth } from "@/presentation/context/AuthContext";
 
-// Facade : regroupe les cas d'utilisation des rappels pour l'utilisateur
-// connecté. Les écrans n'ont ni à connaître son identifiant ni le conteneur.
 export function useReminderActions() {
   const { user } = useAuth();
   const userId = user?.id;

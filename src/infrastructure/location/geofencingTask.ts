@@ -1,6 +1,3 @@
-// Tâche de fond (Frameworks & Drivers) : reçoit les événements de l'OS,
-// les traduit et délègue toute la décision au cas d'utilisation.
-// Doit être importée au démarrage de l'appli (cf. src/app/_layout.tsx).
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 
@@ -14,7 +11,6 @@ type GeofencingTaskData = {
   region: Location.LocationRegion;
 };
 
-// Traduit l'événement expo en événement du domaine (null = ignoré)
 const toGeofenceEvent = (
   eventType: Location.GeofencingEventType,
 ): GeofenceEvent | null => {

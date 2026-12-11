@@ -4,7 +4,6 @@ import { container } from "@/di/container";
 import { isActive, Reminder } from "@/domain/reminders/Reminder";
 import { useAuth } from "@/presentation/context/AuthContext";
 
-// Fournit les rappels de l'utilisateur connecté, déjà séparés en actifs / terminés.
 export function useReminders() {
   const { user } = useAuth();
   const userId = user?.id;

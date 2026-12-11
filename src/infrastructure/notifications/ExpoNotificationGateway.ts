@@ -28,12 +28,9 @@ const contentFor = (target: GeofenceTarget) => ({
   },
 });
 
-// Couche anti-corruption : le contenu d'une notification vient de l'extérieur,
-// on n'en garde que des valeurs vérifiées.
 const toOpenedNotification = (
   response: Notifications.NotificationResponse | null,
 ): OpenedNotification | null => {
-  // Un tap sur la notification elle-même, pas sur un bouton d'action
   if (response?.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER)
     return null;
 
@@ -49,7 +46,6 @@ export class ExpoNotificationGateway implements NotificationGateway {
   async notifyNearPlace(target: GeofenceTarget): Promise<void> {
     await ensureNotificationPermission();
     await Notifications.scheduleNotificationAsync({
-      // Affiche le bouton « Y aller »
       content: { ...contentFor(target), categoryIdentifier: REMINDER_CATEGORY_ID },
       trigger: null,
     });

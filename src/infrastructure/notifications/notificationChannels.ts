@@ -5,7 +5,6 @@ export const DEFAULT_NOTIFICATION_CHANNEL_ID = "default";
 export const GEOFENCE_NOTIFICATION_CHANNEL_ID = "geopush-reminders";
 export const REMINDER_CATEGORY_ID = "reminder";
 
-// Notification reçue appli ouverte : on l'affiche quand même
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -16,7 +15,6 @@ Notifications.setNotificationHandler({
 });
 
 export async function ensureNotificationChannels(): Promise<void> {
-  // Catégorie avec le bouton « Y aller » : nécessaire sur iOS ET Android
   await Notifications.setNotificationCategoryAsync(REMINDER_CATEGORY_ID, [
     {
       identifier: "go",
@@ -25,7 +23,6 @@ export async function ensureNotificationChannels(): Promise<void> {
     },
   ]);
 
-  // Les canaux n'existent que sur Android
   if (Platform.OS !== "android") return;
 
   await Notifications.setNotificationChannelAsync(
@@ -46,7 +43,6 @@ export async function ensureNotificationChannels(): Promise<void> {
   );
 }
 
-// Lève une erreur si l'utilisateur refuse les notifications.
 export async function ensureNotificationPermission(): Promise<void> {
   const current = await Notifications.getPermissionsAsync();
   const permission =

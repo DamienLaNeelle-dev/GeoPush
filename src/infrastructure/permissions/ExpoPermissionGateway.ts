@@ -13,7 +13,6 @@ const toState = (p: {
   canAskAgain: boolean;
 }): PermissionState => ({ granted: p.granted, canAskAgain: p.canAskAgain });
 
-// Les canaux sont nécessaires dès que les notifications sont accordées.
 const withChannels = async (state: PermissionState) => {
   if (state.granted) await ensureNotificationChannels();
   return state;
@@ -29,11 +28,9 @@ const readers: Record<PermissionKey, () => Promise<PermissionState>> = {
 const requesters: Record<PermissionKey, () => Promise<PermissionState>> = {
   location: async () =>
     toState(await Location.requestForegroundPermissionsAsync()),
-  // Ne peut être demandée qu'une fois la position « pendant l'utilisation » accordée
   background: async () =>
     toState(await Location.requestBackgroundPermissionsAsync()),
   notifications: async () => {
-    // Android 13+ : la demande ne s'affiche que si un canal existe déjà
     await ensureNotificationChannels();
     return withChannels(toState(await Notifications.requestPermissionsAsync()));
   },

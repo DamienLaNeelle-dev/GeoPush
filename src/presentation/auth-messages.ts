@@ -9,6 +9,5 @@ const MESSAGES: Partial<Record<AuthErrorReason, string>> = {
   network: "Problème de connexion internet.",
 };
 
-// Message affiché à l'utilisateur pour une erreur d'authentification.
 export const authErrorMessage = (error: unknown, fallback: string): string =>
   (error instanceof AuthError && MESSAGES[error.reason]) || fallback;

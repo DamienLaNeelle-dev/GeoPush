@@ -12,8 +12,6 @@ export class GetCurrentPosition {
   }
 }
 
-// Commerces des catégories demandées autour d'un point (sinon de la position
-// GPS), triés du plus proche au plus lointain.
 export class SearchNearbyPlaces {
   constructor(
     private readonly places: PlaceSearchGateway,

@@ -10,7 +10,6 @@ import { Clock } from "@/domain/shared/Clock";
 
 export type GeofenceEventOutcome = GeofenceAction | "unknown-region";
 
-// Appelé par la tâche de fond quand l'OS signale une entrée / sortie de zone.
 export class HandleGeofenceEvent {
   constructor(
     private readonly store: GeofenceStateStore,
@@ -43,7 +42,6 @@ export class HandleGeofenceEvent {
     await this.store.saveInsideRegions(decision.inside);
     if (decision.action !== "notify") return decision.action;
 
-    // Zone inconnue (rappel supprimé entre-temps) : rien à notifier
     if (!target) return "unknown-region";
 
     await this.store.saveLastNotified(decision.lastNotified);

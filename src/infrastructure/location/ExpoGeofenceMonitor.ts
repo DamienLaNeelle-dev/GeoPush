@@ -16,8 +16,6 @@ export class ExpoGeofenceMonitor implements GeofenceMonitor {
       regions.map((region) => ({
         ...region,
         notifyOnEnter: true,
-        // Les sorties sont aussi suivies : sans elles l'OS ne sait pas toujours
-        // que l'on est sorti, et ne renvoie pas d'« Enter » au retour.
         notifyOnExit: true,
       })),
     );

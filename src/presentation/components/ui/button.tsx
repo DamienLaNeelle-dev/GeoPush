@@ -111,7 +111,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   loading: { opacity: 0.7 },
-  // Désactivé : gris, pour qu'on ne le confonde pas avec un bouton actif
   disabled: { backgroundColor: colors.surfaceMuted },
   text: { fontSize: 16, fontWeight: "700" },
 });

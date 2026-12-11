@@ -1,4 +1,3 @@
-// Présentation des catégories du domaine : libellés et emojis affichés.
 import { CATEGORY_KEYS, CategoryKey } from "@/domain/places/Category";
 
 const DISPLAY: Record<CategoryKey, { label: string; emoji: string }> = {
@@ -10,7 +9,6 @@ const DISPLAY: Record<CategoryKey, { label: string; emoji: string }> = {
   greengrocer: { label: "Primeur", emoji: "🥦" },
 };
 
-// Catégories proposées à l'utilisateur, dans l'ordre d'affichage.
 export const CATEGORIES = CATEGORY_KEYS.map((key) => ({ key, ...DISPLAY[key] }));
 
 export const getCategoryLabel = (key: CategoryKey | null): string =>

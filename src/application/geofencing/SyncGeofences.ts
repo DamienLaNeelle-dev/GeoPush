@@ -9,17 +9,13 @@ import { PermissionKey } from "@/domain/permissions/Permission";
 import { PermissionGateway } from "@/domain/permissions/PermissionGateway";
 import { Reminder } from "@/domain/reminders/Reminder";
 
-// Statut renvoyé quand une permission manque (mode dégradé).
 const REQUIRED_PERMISSIONS: readonly [PermissionKey, GeofenceStatus][] = [
   ["location", "denied"],
   ["background", "background-denied"],
   ["notifications", "notifications-denied"],
 ];
 
-// Met les zones surveillées par l'OS en accord avec les rappels actifs.
 export class SyncGeofences {
-  // Les synchronisations s'exécutent l'une après l'autre : la dernière
-  // demandée l'emporte toujours, sans courses entre elles.
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(
@@ -47,7 +43,6 @@ export class SyncGeofences {
       return "no-reminders";
     }
 
-    // Mode dégradé : on arrête les zones au lieu de lancer une erreur
     const missing = await this.missingPermission();
     if (missing) {
       await this.stop();
@@ -69,7 +64,6 @@ export class SyncGeofences {
     return "active";
   }
 
-  // Demande chaque permission manquante ; renvoie le statut de la première refusée.
   private async missingPermission(): Promise<GeofenceStatus | null> {
     for (const [key, status] of REQUIRED_PERMISSIONS) {
       const current = await this.permissions.get(key);

@@ -12,10 +12,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Chip } from "@/presentation/components/chip";
-import { Button } from "@/presentation/components/ui/button";
-import { Icon } from "@/presentation/components/ui/icon";
-import { TextField } from "@/presentation/components/ui/text-field";
 import { MAX_PLACES } from "@/domain/places/Place";
 import {
   RADIUS_OPTIONS,
@@ -23,11 +19,21 @@ import {
   ReminderDraftProblem,
   validateReminderDraft,
 } from "@/domain/reminders/Reminder";
+import { Chip } from "@/presentation/components/chip";
+import { Button } from "@/presentation/components/ui/button";
+import { Icon } from "@/presentation/components/ui/icon";
+import { TextField } from "@/presentation/components/ui/text-field";
 import {
   getCategoryEmoji,
   getCategoryLabel,
 } from "@/presentation/constants/categories";
-import { colors, font, radius as radii, shadow, spacing } from "@/presentation/constants/ui";
+import {
+  colors,
+  font,
+  radius as radii,
+  shadow,
+  spacing,
+} from "@/presentation/constants/ui";
 import { useAuth } from "@/presentation/context/AuthContext";
 import { useReminderDraft } from "@/presentation/context/ReminderDraftContext";
 import { formatRadius } from "@/presentation/format";
@@ -47,7 +53,6 @@ export default function ReminderFormScreen() {
   const { reminders } = useReminders();
   const reminderActions = useReminderActions();
 
-  // Catégories, commerces et rayon : stockés dans le brouillon, car la carte les modifie aussi.
   const {
     categories,
     chosenPlaces,
@@ -63,13 +68,10 @@ export default function ReminderFormScreen() {
   const [title, setTitle] = useState("");
   const insets = useSafeAreaInsets();
 
-  // Nouveau rappel : on repart d'un brouillon vide.
   useEffect(() => {
     if (!isEdit) reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Modification : on pré-remplit le formulaire une seule fois.
   const prefilled = useRef(false);
   useEffect(() => {
     if (!isEdit || prefilled.current) return;
@@ -93,9 +95,12 @@ export default function ReminderFormScreen() {
       params: { mode: "pick" },
     });
 
-  // Le bouton n'est actif que si le rappel est complet (règles du domaine) :
-  // un titre, au moins un commerce précis dans une catégorie cochée et un rayon.
-  const draft: ReminderDraft = { title, categories, places: chosenPlaces, radius };
+  const draft: ReminderDraft = {
+    title,
+    categories,
+    places: chosenPlaces,
+    radius,
+  };
   const missing = validateReminderDraft(draft).map((p) => MISSING_LABELS[p]);
   const canSubmit = missing.length === 0;
 
@@ -111,8 +116,6 @@ export default function ReminderFormScreen() {
       return;
     }
 
-    // On ne bloque pas l'écran en attendant le serveur : la liste se met à jour
-    // tout de suite, et une erreur éventuelle est affichée si elle arrive.
     const request = existing
       ? reminderActions.update(existing, draft)
       : reminderActions.create(draft);
@@ -123,8 +126,6 @@ export default function ReminderFormScreen() {
 
   return (
     <View style={styles.screen}>
-      {/* En-tête de la modale */}
-      {/* iOS : feuille modale (pas d'encoche) ; Android : plein écran */}
       <View
         style={[
           styles.topBar,
@@ -153,7 +154,6 @@ export default function ReminderFormScreen() {
           contentContainerStyle={styles.container}
           keyboardShouldPersistTaps="handled"
         >
-          {/* 1. Quoi */}
           <Section step={1} title="Que faut-il vous rappeler ?">
             <TextField
               icon="sparkles"
@@ -164,7 +164,6 @@ export default function ReminderFormScreen() {
             />
           </Section>
 
-          {/* 2. Où */}
           <Section step={2} title="Où vous le rappeler ?">
             <Pressable
               onPress={openMap}
@@ -248,7 +247,6 @@ export default function ReminderFormScreen() {
             )}
           </Section>
 
-          {/* 3. Rayon */}
           <Section
             step={3}
             title="À quelle distance ?"
@@ -267,7 +265,6 @@ export default function ReminderFormScreen() {
           </Section>
         </ScrollView>
 
-        {/* Bouton fixé en bas */}
         <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
           {!canSubmit && (
             <Text style={styles.missing}>

@@ -12,13 +12,11 @@ import { AuthGateway } from "@/domain/auth/AuthGateway";
 import { User } from "@/domain/auth/User";
 import { Unsubscribe } from "@/domain/shared/Subscription";
 
-// Adapter : traduit l'utilisateur Firebase en entité du domaine.
 const toUser = (user: FirebaseUser): User => ({
   id: user.uid,
   email: user.email,
 });
 
-// Couche anti-corruption : codes d'erreur Firebase -> erreurs du domaine.
 const REASONS: Record<string, AuthErrorReason> = {
   "auth/invalid-credential": "invalid-credentials",
   "auth/invalid-email": "invalid-email",

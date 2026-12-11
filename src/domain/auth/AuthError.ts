@@ -1,4 +1,3 @@
-// Erreurs d'authentification dans le langage du domaine (indépendantes de Firebase).
 export type AuthErrorReason =
   | "invalid-credentials"
   | "invalid-email"

@@ -1,14 +1,12 @@
 import { isWatchable, Reminder } from "@/domain/reminders/Reminder";
 
-// Zone surveillée par l'OS : un cercle autour d'un commerce d'un rappel.
 export type GeofenceRegion = Readonly<{
-  identifier: string; // "<reminderId>:<placeId>"
+  identifier: string;
   latitude: number;
   longitude: number;
   radius: number;
 }>;
 
-// Ce qu'il faut savoir pour notifier quand l'utilisateur entre dans une zone.
 export type GeofenceTarget = Readonly<{
   reminderId: string;
   placeId: string;
@@ -25,7 +23,6 @@ export type GeofencePlan = Readonly<{
   targets: GeofenceTargets;
 }>;
 
-// Résultat d'une synchronisation des zones.
 export type GeofenceStatus =
   | "active"
   | "no-reminders"
@@ -36,11 +33,9 @@ export type GeofenceStatus =
 export const regionIdentifier = (reminderId: string, placeId: string) =>
   `${reminderId}:${placeId}`;
 
-// Les identifiants Firestore ne contiennent jamais ":".
 export const reminderIdOfRegion = (regionId: string): string =>
   regionId.split(":")[0];
 
-// Règle métier : une zone par commerce de chaque rappel surveillé.
 export const planGeofences = (reminders: readonly Reminder[]): GeofencePlan => {
   const regions: GeofenceRegion[] = [];
   const targets: Record<string, GeofenceTarget> = {};
@@ -68,8 +63,6 @@ export const planGeofences = (reminders: readonly Reminder[]): GeofencePlan => {
   return { regions, targets };
 };
 
-// Empreinte stable d'un ensemble de zones : permet de ne pas relancer
-// la surveillance quand rien n'a changé.
 export const regionsSignature = (regions: readonly GeofenceRegion[]): string =>
   JSON.stringify(
     [...regions]

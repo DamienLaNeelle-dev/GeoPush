@@ -9,7 +9,6 @@ interface Props {
   emoji?: string;
 }
 
-// Petite pastille sélectionnable (catégories, rayons, commerces choisis…).
 export function Chip({ label, selected, onPress, emoji }: Props) {
   return (
     <Pressable

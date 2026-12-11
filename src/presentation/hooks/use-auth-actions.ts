@@ -1,6 +1,5 @@
 import { container } from "@/di/container";
 
-// Facade : cas d'utilisation d'authentification exposés aux écrans.
 const authActions = {
   signIn: (email: string, password: string) =>
     container.signIn.execute(email, password),

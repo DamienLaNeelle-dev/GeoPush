@@ -1,27 +1,21 @@
-// Design system GeoPush : couleurs, rayons, espacements et ombres partagés
-// par tous les écrans. Modifier ici change toute l'appli.
 import { Platform, ViewStyle } from "react-native";
 
 export const colors = {
-  // Marque
   primary: "#5B4BDB",
   primaryDark: "#4335B8",
   primarySoft: "#EEEBFF",
   primaryMuted: "#B9B1F2",
 
-  // Surfaces
   background: "#F6F5FB",
   surface: "#FFFFFF",
   surfaceMuted: "#F1F0F7",
   border: "#E7E5F0",
 
-  // Texte
   text: "#17152B",
   textMuted: "#6B6880",
   textSubtle: "#9A97AC",
   onPrimary: "#FFFFFF",
 
-  // États
   success: "#2E9E5B",
   successSoft: "#E3F5EA",
   danger: "#E5484D",
@@ -61,7 +55,6 @@ export const font = {
   },
 } as const;
 
-// Ombre douce pour les cartes et boutons flottants
 export const shadow = (elevation: 1 | 2 | 3 = 1): ViewStyle =>
   Platform.select<ViewStyle>({
     ios: {

@@ -1,4 +1,3 @@
-// Value object : un point GPS. Immuable, comparé par valeur, toujours valide.
 export type Coordinates = Readonly<{
   latitude: number;
   longitude: number;
@@ -11,7 +10,6 @@ export class InvalidCoordinatesError extends Error {
   }
 }
 
-// Factory : seule façon « sûre » de construire des coordonnées.
 export const createCoordinates = (
   latitude: number,
   longitude: number,
@@ -31,7 +29,6 @@ export const sameCoordinates = (a: Coordinates, b: Coordinates): boolean =>
 const EARTH_RADIUS_METERS = 6371000;
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
 
-// Distance à vol d'oiseau entre deux points (formule de Haversine), en mètres.
 export const distanceInMeters = (a: Coordinates, b: Coordinates): number => {
   const dLat = toRadians(b.latitude - a.latitude);
   const dLon = toRadians(b.longitude - a.longitude);

@@ -3,7 +3,6 @@ import { Text } from "react-native";
 
 import { colors } from "@/presentation/constants/ui";
 
-// Icônes natives : SF Symbols sur iOS, Material Symbols sur Android.
 const ICONS = {
   add: { ios: "plus", android: "add" },
   back: { ios: "chevron.left", android: "arrow_back" },
@@ -46,7 +45,6 @@ export function Icon({ name, size = 20, color = colors.text }: Props) {
       name={{ ios, android, web: android }}
       size={size}
       tintColor={color}
-      // Si le symbole n'existe pas sur l'appareil, on affiche un point discret
       fallback={<Text style={{ color, fontSize: size * 0.6 }}>•</Text>}
     />
   );

@@ -5,16 +5,9 @@ const appleMapsUrl = (lat: number, lon: number, label?: string) => {
   return `https://maps.apple.com/?daddr=${lat},${lon}&dirflg=w${q}`;
 };
 
-// URL universelle Google Maps : ouvre l'app Google Maps si elle est installée,
-// sinon le navigateur. Aucune déclaration (queries / LSApplicationQueriesSchemes) requise.
 const googleMapsUrl = (lat: number, lon: number) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`;
 
-/**
- * Android : ouvre directement Google Maps.
- * iOS : propose le choix entre Plans et Google Maps.
- * La promesse est rejetée si l'URL ne peut pas être ouverte.
- */
 export const openDirections = (
   lat: number,
   lon: number,

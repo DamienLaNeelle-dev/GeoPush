@@ -19,8 +19,6 @@ type Props = {
   footer?: ReactNode;
 };
 
-// Mise en page commune connexion / inscription :
-// bandeau violet avec le logo, puis le formulaire dans une carte.
 export function AuthScreen({ title, subtitle, children, footer }: Props) {
   const insets = useSafeAreaInsets();
 
@@ -36,7 +34,6 @@ export function AuthScreen({ title, subtitle, children, footer }: Props) {
         bounces={false}
       >
         <View style={[styles.hero, { paddingTop: insets.top + 48 }]}>
-          {/* Cercles décoratifs */}
           <View style={[styles.bubble, styles.bubbleLarge]} />
           <View style={[styles.bubble, styles.bubbleSmall]} />
 

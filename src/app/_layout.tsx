@@ -3,7 +3,6 @@ import { StatusBar } from "expo-status-bar";
 import { ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 
-// Doit rester le premier import applicatif : enregistre la tâche de fond.
 import "@/di/bootstrap";
 import {
   PERMISSION_ORDER,
@@ -26,8 +25,6 @@ function GeofencingSync() {
   return null;
 }
 
-// Position, position en arrière-plan et notifications : demandées au lancement,
-// redemandées tant qu'elles ne sont pas toutes accordées.
 const PERMISSION_LABELS: Record<
   PermissionKey,
   { label: string; description: string; icon: IconName }
@@ -74,7 +71,6 @@ function AppPermissionGate({ children }: { children: ReactNode }) {
 function RootNavigator() {
   const { loading } = useAuth();
 
-  // Attendre que Firebase vérifie la session
   if (loading) {
     return (
       <View
@@ -110,10 +106,8 @@ export default function RootLayout() {
   useNotificationRedirect();
   return (
     <AuthProvider>
-      {/* Fond clair partout : texte de la barre d'état en sombre */}
       <StatusBar style="dark" />
       <ReminderDraftProvider>
-        {/* Rien ne démarre tant que les permissions ne sont pas accordées */}
         <AppPermissionGate>
           <GeofencingSync />
           <RootNavigator />

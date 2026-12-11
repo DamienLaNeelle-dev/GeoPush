@@ -15,7 +15,6 @@ export class NoPlaceToNotifyError extends Error {
   }
 }
 
-// Notification de test sur le premier commerce d'un rappel.
 export class ScheduleTestNotification {
   constructor(private readonly notifications: NotificationGateway) {}
 
@@ -48,9 +47,6 @@ export class CancelScheduledNotifications {
   }
 }
 
-// Observe les taps sur les notifications (appli fermée puis ouverte).
-// Un tap vaut accusé de réception : le rappel ne renotifie pas avant le
-// délai anti-doublon.
 export class ObserveOpenedNotifications {
   constructor(
     private readonly notifications: NotificationGateway,
@@ -63,7 +59,6 @@ export class ObserveOpenedNotifications {
     const handle = async (notification: OpenedNotification | null) => {
       if (!notification || !active) return;
       await this.acknowledge(notification);
-      // Pour ne pas rejouer ce tap au prochain lancement
       this.notifications.clearLastOpened();
       if (active) onOpened(notification);
     };

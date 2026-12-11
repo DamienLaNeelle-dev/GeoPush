@@ -12,7 +12,6 @@ import { Button } from "@/presentation/components/ui/button";
 import { Icon, IconName } from "@/presentation/components/ui/icon";
 import { colors, font, radius, shadow, spacing } from "@/presentation/constants/ui";
 
-// Détail facultatif quand le portail regroupe plusieurs permissions
 export type PermissionItem = {
   label: string;
   description?: string;
@@ -39,7 +38,6 @@ export function PermissionGate({
   items,
   children,
 }: Props) {
-  // Le hook ne se met pas à jour au retour des réglages : on relit l'état
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") refresh();
@@ -128,7 +126,6 @@ export function PermissionGate({
 
 const styles = StyleSheet.create({
   box: { padding: spacing.xl, gap: spacing.lg },
-  // Occupe tout l'écran et centre le contenu verticalement
   centered: {
     flex: 1,
     justifyContent: "center",

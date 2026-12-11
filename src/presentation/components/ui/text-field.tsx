@@ -9,7 +9,6 @@ type Props = TextInputProps & {
   icon?: IconName;
 };
 
-// Champ de saisie avec libellé, icône et bordure colorée au focus.
 export function TextField({ label, icon, style, onFocus, onBlur, ...props }: Props) {
   const [focused, setFocused] = useState(false);
 

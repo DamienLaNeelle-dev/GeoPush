@@ -1,9 +1,6 @@
-// https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
-// Règle de dépendance de la Clean Architecture : une couche ne peut importer
-// que les couches plus internes. Toute violation fait échouer `npx expo lint`.
 const FRAMEWORKS = [
   'react',
   'react-native',

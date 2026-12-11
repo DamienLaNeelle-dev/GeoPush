@@ -29,13 +29,11 @@ async function notifyIn(seconds: number, reminder: Reminder | undefined) {
 
 export function NotificationLab() {
   const { active } = useReminders();
-  // Premier rappel actif qui possède un lieu précis
   const reminder = active.find((r) => r.places.length > 0);
   const place = reminder?.places[0];
 
   return (
     <View style={styles.container}>
-      {/* Aperçu de la notification qui sera envoyée */}
       <Text style={styles.overline}>Aperçu</Text>
       <View style={styles.preview}>
         <View style={styles.appIcon}>

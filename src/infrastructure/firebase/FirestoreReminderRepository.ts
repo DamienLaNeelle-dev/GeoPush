@@ -17,8 +17,6 @@ import { NewReminder, Reminder } from "@/domain/reminders/Reminder";
 import { ReminderRepository } from "@/domain/reminders/ReminderRepository";
 import { Unsubscribe } from "@/domain/shared/Subscription";
 
-// Mapper (couche anti-corruption) : document Firestore -> entité du domaine.
-// Les anciens rappels avaient un champ `category` : on le convertit en `categories`.
 export const toReminder = (id: string, data: DocumentData): Reminder => {
   const rawCategories: unknown[] =
     data.categories ?? (data.category ? [data.category] : []);
@@ -35,7 +33,6 @@ export const toReminder = (id: string, data: DocumentData): Reminder => {
   };
 };
 
-// Entité du domaine -> document Firestore (sans l'identifiant).
 const toDocument = (reminder: NewReminder): DocumentData => ({
   title: reminder.title,
   categories: [...reminder.categories],
@@ -46,7 +43,6 @@ const toDocument = (reminder: NewReminder): DocumentData => ({
   completedAt: reminder.completedAt,
 });
 
-// Chemin Firestore : users/{uid}/reminders/{reminderId}
 export class FirestoreReminderRepository implements ReminderRepository {
   constructor(private readonly db: Firestore) {}
 

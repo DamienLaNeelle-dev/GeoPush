@@ -6,16 +6,14 @@ import { CategoryKey } from "@/domain/places/Category";
 import { Place } from "@/domain/places/Place";
 import { Coordinates } from "@/domain/shared/Coordinates";
 
-// Position GPS actuelle (demande l'autorisation si besoin).
 export const getCurrentPosition = () => container.getCurrentPosition.execute();
 
-// Recherche des commerces autour d'un point (centre de la carte, sinon position GPS).
 export function usePlaceSearch() {
   const [places, setPlaces] = useState<Place[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
-  const lastRequest = useRef(0); // numéro de la dernière recherche lancée
+  const lastRequest = useRef(0);
 
   const search = useCallback(
     async (
@@ -33,7 +31,7 @@ export function usePlaceSearch() {
           center,
           radius,
         );
-        if (requestId !== lastRequest.current) return; // une recherche plus récente a été lancée
+        if (requestId !== lastRequest.current) return;
         setPlaces(result);
         setSearched(true);
       } catch (e: any) {
@@ -53,7 +51,7 @@ export function usePlaceSearch() {
   );
 
   const reset = useCallback(() => {
-    lastRequest.current++; // invalide une éventuelle recherche en cours
+    lastRequest.current++;
     setLoading(false);
     setPlaces([]);
     setError(null);

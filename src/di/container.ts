@@ -1,7 +1,3 @@
-// Racine de composition : le SEUL endroit qui connaît à la fois les cas
-// d'utilisation et les implémentations concrètes (Firebase, Expo, OSM).
-// Les dépendances sont injectées par constructeur (Dependency Injection) et
-// le conteneur est un Singleton : une seule instance par processus JS.
 import {
   ObserveAuthState,
   SignIn,
@@ -49,7 +45,6 @@ import { RacingPlaceSearchGateway } from "@/infrastructure/places/RacingPlaceSea
 import { AsyncStorageGeofenceStateStore } from "@/infrastructure/storage/AsyncStorageGeofenceStateStore";
 
 const createContainer = () => {
-  // --- Adaptateurs (Frameworks & Drivers) ---
   const clock: Clock = { now: () => Date.now() };
   const authGateway = new FirebaseAuthGateway(auth);
   const reminderRepository = new FirestoreReminderRepository(db);
@@ -58,7 +53,6 @@ const createContainer = () => {
   const notificationGateway = new ExpoNotificationGateway();
   const geofenceMonitor = new ExpoGeofenceMonitor();
   const geofenceStore = new AsyncStorageGeofenceStateStore();
-  // Ordre des fournisseurs : 2 serveurs Overpass, Nominatim, puis les autres.
   const placeSearch = new CachedPlaceSearchGateway(
     new RacingPlaceSearchGateway([
       new OverpassProvider("https://overpass-api.de/api/interpreter"),
@@ -73,7 +67,6 @@ const createContainer = () => {
 
   const getPermissions = new GetPermissions(permissionGateway);
 
-  // --- Cas d'utilisation ---
   return {
     signIn: new SignIn(authGateway),
     signUp: new SignUp(authGateway),
@@ -122,5 +115,4 @@ const createContainer = () => {
 
 export type Container = ReturnType<typeof createContainer>;
 
-// Singleton : instancié une seule fois, au premier import.
 export const container: Container = createContainer();

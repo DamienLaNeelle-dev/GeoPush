@@ -1,5 +1,3 @@
-// Formatage des distances pour l'affichage.
-
 export const formatDistance = (meters: number): string =>
   meters < 1000
     ? `${Math.round(meters / 10) * 10} m`

@@ -7,8 +7,6 @@ export class LocationPermissionDeniedError extends Error {
   }
 }
 
-// Port : position GPS actuelle de l'appareil.
-// Lève LocationPermissionDeniedError si l'utilisateur refuse.
 export interface LocationProvider {
   getCurrentPosition(): Promise<Coordinates>;
 }
